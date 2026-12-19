@@ -12,6 +12,7 @@ const studentAssessmentRoutes = require('./studentAssessmentRoutes');
 const messagingRoutes = require('./messagingRoutes');
 const websiteContentRoutes = require('./websiteContentRoutes');
 const gateAccessRoutes = require('./gateAccessRoutes');
+const aiAssessmentAdminRoutes = require('../../aiAssessment/routes/adminRoutes');
 
 const router = express.Router();
 
@@ -30,6 +31,7 @@ router.use('/notifications', notificationRoutes);
 router.use('/messages', messagingRoutes);
 router.use('/website-content', websiteContentRoutes);
 router.use('/gate-access', gateAccessRoutes);
+router.use('/ai-assessment', aiAssessmentAdminRoutes);
 
 const { getAdminConn } = require('../../../config/database');
 router.get('/health', (req, res) => {

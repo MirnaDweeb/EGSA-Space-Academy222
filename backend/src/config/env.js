@@ -51,6 +51,19 @@ const env = {
     pass: process.env.SMTP_PASS || process.env.SMTP_PASSWORD || '',
     from: process.env.SMTP_FROM || 'Egyptian Space Agency Academy <no-reply@egsa.gov.eg>',
   },
+  ai: {
+    provider: (process.env.AI_PROVIDER || 'ollama').trim().toLowerCase(),
+    baseUrl: (process.env.OLLAMA_BASE_URL || (nodeEnv !== 'production' ? 'http://localhost:11434' : '')).trim(),
+    model: (process.env.OLLAMA_MODEL || 'qwen2.5:3b').trim(),
+    timeoutMs: Math.max(5000, Number(process.env.OLLAMA_TIMEOUT_MS || process.env.AI_TIMEOUT_MS) || 60000),
+    maxTokens: Math.max(256, Number(process.env.OLLAMA_MAX_TOKENS || process.env.AI_MAX_TOKENS) || 2048),
+    maxRetries: Math.min(3, Math.max(0, Number(process.env.AI_MAX_RETRIES ?? 2))),
+    maxConcurrency: Math.max(1, Number(process.env.OLLAMA_MAX_CONCURRENCY) || 1),
+    maxQueue: Math.max(1, Number(process.env.OLLAMA_MAX_QUEUE) || 8),
+    numCtx: Math.max(1024, Number(process.env.OLLAMA_NUM_CTX) || 4096),
+    authToken: (process.env.OLLAMA_AUTH_TOKEN || '').trim(),
+    allowLocalhostInProd: String(process.env.OLLAMA_ALLOW_LOCALHOST_IN_PROD || '').toLowerCase() === 'true',
+  },
 };
 
 // Fail-safe validation for production deployments

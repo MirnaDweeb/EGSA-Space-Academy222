@@ -26,6 +26,10 @@ import AssessmentsPage from './pages/student/AssessmentsPage.jsx';
 import ReadinessStartPage from './pages/student/ReadinessStartPage.jsx';
 import ReadinessAssessmentPage from './pages/student/ReadinessAssessmentPage.jsx';
 import ReadinessResultPage from './pages/student/ReadinessResultPage.jsx';
+import AiAssessmentIntroPage from './pages/student/AiAssessmentIntroPage.jsx';
+import AiAssessmentSessionPage from './pages/student/AiAssessmentSessionPage.jsx';
+import AiAssessmentResultPage from './pages/student/AiAssessmentResultPage.jsx';
+import AiAssessmentHistoryPage from './pages/student/AiAssessmentHistoryPage.jsx';
 import ProgressPage from './pages/student/ProgressPage.jsx';
 import GoalPage from './pages/student/GoalPage.jsx';
 import LearningPathPage from './pages/student/LearningPathPage.jsx';
@@ -91,6 +95,10 @@ export default function StudentApp() {
           <Route path="readiness/start" element={<ReadinessStartPage />} />
           <Route path="readiness/:attemptId" element={<ReadinessAssessmentPage />} />
           <Route path="readiness/:attemptId/result" element={<ReadinessResultPage />} />
+          <Route path="ai-assessment/course/:courseId" element={<AiAssessmentIntroPage />} />
+          <Route path="ai-assessment/attempt/:attemptId" element={<AiAssessmentSessionPage />} />
+          <Route path="ai-assessment/result/:attemptId" element={<AiAssessmentResultPage />} />
+          <Route path="ai-assessment/history" element={<AiAssessmentHistoryPage />} />
 
           {/* 7. My Progress */}
           <Route path="progress" element={<ProgressPage />} />

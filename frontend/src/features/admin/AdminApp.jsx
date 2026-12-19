@@ -28,6 +28,7 @@ import AdminNotificationsPage from './pages/admin/AdminNotificationsPage.jsx';
 import ReportsPage from './pages/admin/ReportsPage.jsx';
 import AssessmentsPage from './pages/admin/AssessmentsPage.jsx';
 import FeedbackPage from './pages/admin/FeedbackPage.jsx';
+import AiAssessmentReviewPage from './pages/admin/AiAssessmentReviewPage.jsx';
 import SessionMonitoringPage from './pages/admin/SessionMonitoringPage.jsx';
 import AdminMessagesPage from './pages/admin/AdminMessagesPage.jsx';
 import WebsiteContentPage from './pages/admin/WebsiteContentPage.jsx';
@@ -114,6 +115,7 @@ export default function AdminApp() {
             <Route path="cohorts" element={<Navigate to="/admin" replace />} />
             <Route path="sessions" element={<Navigate to="/admin" replace />} />
             <Route path="assessments" element={<Navigate to="/admin" replace />} />
+            <Route path="ai-assessments" element={<Navigate to="/admin" replace />} />
             <Route path="applications" element={<Navigate to="/admin" replace />} />
             <Route path="invoices" element={<Navigate to="/admin" replace />} />
             <Route path="payments" element={<Navigate to="/admin" replace />} />
@@ -134,6 +136,7 @@ export default function AdminApp() {
               <Route path="cohorts" element={<CohortsPage />} />
               <Route path="sessions" element={<SessionMonitoringPage />} />
               <Route path="assessments" element={<AssessmentsPage />} />
+              <Route path="ai-assessments" element={<AiAssessmentReviewPage />} />
               <Route path="applications" element={<ApplicationsPage />} />
               <Route path="payments" element={<FinancePage />} />
               <Route path="invoices" element={<Navigate to="../payments" relative="path" replace />} />

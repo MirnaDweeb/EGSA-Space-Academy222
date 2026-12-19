@@ -19,7 +19,7 @@ import styles from './AdminLayout.module.css';
  */
 export default function AdminLayout() {
   const { user } = useAuth();
-  const { t } = useI18n();
+  const { t, tx } = useI18n();
   const params = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -137,6 +137,7 @@ export default function AdminLayout() {
         { to: `/admin/${activeDivision}/cohorts`, icon: 'fa-people-group', label: t('adminNav.items.cohorts', 'Cohorts & Delivery') },
         { to: `/admin/${activeDivision}/sessions`, icon: 'fa-tower-broadcast', label: t('adminNav.items.sessions', 'Live Session Monitoring') },
         { to: `/admin/${activeDivision}/assessments`, icon: 'fa-clipboard-check', label: t('adminNav.items.assessments', 'Assessments & Exams') },
+        { to: `/admin/${activeDivision}/ai-assessments`, icon: 'fa-wand-magic-sparkles', label: tx('AI Blueprint Review', 'مراجعة مخططات الذكاء الاصطناعي') },
       ],
     },
     {

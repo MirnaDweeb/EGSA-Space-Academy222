@@ -26,22 +26,70 @@ export function getPortalToken(portal) {
 export function createCommunityApi(portal) {
   const baseUrl = portal === 'admin' ? '/admin-api/community' : '/api/community';
 
-  const request = async (method, url, { params, data, isMultipart = false, responseType = 'json' } = {}) => {
-    const token = getPortalToken(portal);
-    const headers = {};
-    if (token) headers.Authorization = `Bearer ${token}`;
-    if (!isMultipart && data !== undefined) {
-      headers['Content-Type'] = 'application/json';
+  const tryRefreshToken = async () => {
+    try {
+      if (portal === 'student') {
+        const refreshToken = localStorage.getItem('egsa_refresh_token');
+        if (!refreshToken) return null;
+        const res = await axios.post('/api/auth/refresh', { refreshToken });
+        const data = res.data?.data;
+        const newAccess = data?.accessToken || data?.token;
+        if (newAccess) {
+          localStorage.setItem('egsa_access_token', newAccess);
+          localStorage.setItem('egsa_token', newAccess);
+          if (data?.refreshToken) localStorage.setItem('egsa_refresh_token', data.refreshToken);
+          window.dispatchEvent(new CustomEvent('egsa_token_refreshed', {
+            detail: { accessToken: newAccess, refreshToken: data?.refreshToken },
+          }));
+          return newAccess;
+        }
+      } else if (portal === 'instructor') {
+        const refreshToken = localStorage.getItem('egsa_refresh');
+        if (!refreshToken) return null;
+        const res = await axios.post('/api/v1/auth/refresh', { refreshToken });
+        const data = res.data?.data;
+        if (data?.accessToken) {
+          localStorage.setItem('instructor_token', data.accessToken);
+          if (data.refreshToken) localStorage.setItem('egsa_refresh', data.refreshToken);
+          return data.accessToken;
+        }
+      }
+    } catch {
+      return null;
     }
-    const res = await axios({
-      method,
-      url: `${baseUrl}${url}`,
-      params,
-      data,
-      headers,
-      responseType,
-    });
-    return res.data;
+    return null;
+  };
+
+  const request = async (method, url, { params, data, isMultipart = false, responseType = 'json' } = {}) => {
+    const sendWithToken = async (token) => {
+      const headers = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      if (!isMultipart && data !== undefined) {
+        headers['Content-Type'] = 'application/json';
+      }
+      return axios({
+        method,
+        url: `${baseUrl}${url}`,
+        params,
+        data,
+        headers,
+        responseType,
+      });
+    };
+
+    try {
+      const res = await sendWithToken(getPortalToken(portal));
+      return res.data;
+    } catch (err) {
+      if (err.response?.status === 401 && (portal === 'student' || portal === 'instructor')) {
+        const refreshed = await tryRefreshToken();
+        if (refreshed) {
+          const retryRes = await sendWithToken(refreshed);
+          return retryRes.data;
+        }
+      }
+      throw err;
+    }
   };
 
   return {

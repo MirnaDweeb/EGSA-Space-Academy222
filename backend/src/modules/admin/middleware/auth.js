@@ -15,8 +15,12 @@ const protect = asyncHandler(async (req, res, next) => {
   }
 
   let payload;
+  const secret =
+    process.env.ADMIN_JWT_SECRET ||
+    process.env.JWT_SECRET ||
+    (process.env.NODE_ENV !== 'production' ? 'egsa_admin_dev_secret_min_32_characters' : undefined);
   try {
-    payload = jwt.verify(token, process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET);
+    payload = jwt.verify(token, secret);
   } catch (err) {
     throw ApiError.unauthorized('Invalid or expired token');
   }

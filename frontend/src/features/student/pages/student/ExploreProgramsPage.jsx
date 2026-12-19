@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { courseService } from '../../services/courseService';
 import { applicationService } from '../../services/cycleServices';
+import { aiAssessmentService } from '../../services/aiAssessmentService';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { LoadingState, ErrorState, EmptyState, PageHeader } from '../../components/StateComponents.jsx';
 import ApplyModal from '../../components/student/ApplyModal.jsx';
@@ -31,6 +32,7 @@ export default function ExploreProgramsPage() {
   const { tx, fmtDate, fmtNumber } = useI18n();
   const [courses, setCourses] = useState([]);
   const [myApplications, setMyApplications] = useState([]);
+  const [aiEligibleCourseIds, setAiEligibleCourseIds] = useState(() => new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -59,11 +61,17 @@ export default function ExploreProgramsPage() {
     const appPromise = isAuthenticated
       ? applicationService.my().catch(() => ({ data: [] }))
       : Promise.resolve({ data: [] });
+    const aiEligiblePromise = isAuthenticated
+      ? aiAssessmentService.listEligibleCourses().catch(() => ({ data: [] }))
+      : Promise.resolve({ data: [] });
 
-    Promise.all([coursePromise, appPromise])
-      .then(([courseRes, appRes]) => {
+    Promise.all([coursePromise, appPromise, aiEligiblePromise])
+      .then(([courseRes, appRes, aiRes]) => {
         setCourses(courseRes.data || []);
         setMyApplications(appRes.data || []);
+        setAiEligibleCourseIds(
+          new Set((aiRes.data || []).map((item) => String(item.courseId)))
+        );
       })
       .catch((err) => setError(err.response?.data?.message || tx('Failed to load courses.', 'تعذر تحميل البرامج التدريبية.')))
       .finally(() => setLoading(false));
@@ -160,10 +168,21 @@ export default function ExploreProgramsPage() {
       );
     };
 
+    const isAiEligible = aiEligibleCourseIds.has(String(course._id));
+
     if (isFullBtn) {
       return (
         <div className="egsa-actions-container">
           <div className="w-100">{renderButton()}</div>
+          {isAiEligible && (
+            <Link
+              to={`/student/ai-assessment/course/${course._id}`}
+              className="btn btn-outline-primary btn-sm w-100 fw-semibold"
+              title={tx('Optional AI Self-Assessment before applying', 'تقييم ذاتي اختياري بالذكاء الاصطناعي قبل التقديم')}
+            >
+              <i className="fa-solid fa-wand-magic-sparkles me-1"></i> {tx('AI Self-Assessment', 'التقييم الذاتي بالذكاء الاصطناعي')}
+            </Link>
+          )}
           <div className="egsa-subtle-links-row">
             <Link
               to={`/student/courses/${course._id}/fit`}
@@ -171,14 +190,6 @@ export default function ExploreProgramsPage() {
               title={tx('Evaluate prerequisite alignment', 'تقييم مدى ملاءمة المتطلبات المسبقة')}
             >
               <i className="fa-solid fa-magnifying-glass-chart egsa-subtle-icon"></i> {tx('Course Fit', 'ملاءمة البرنامج')}
-            </Link>
-            <span className="egsa-subtle-divider">·</span>
-            <Link
-              to={`/student/readiness/start?courseId=${course._id}`}
-              className="egsa-subtle-link"
-              title={tx('Diagnostic foundational assessment (optional)', 'تقييم الجاهزية الأساسية (اختياري)')}
-            >
-              <i className="fa-solid fa-clipboard-check egsa-subtle-icon"></i> {tx('Readiness', 'الجاهزية')}
             </Link>
           </div>
         </div>
@@ -188,6 +199,15 @@ export default function ExploreProgramsPage() {
     return (
       <div className="egsa-actions-container">
         <div className="w-100">{renderButton()}</div>
+        {isAiEligible && (
+          <Link
+            to={`/student/ai-assessment/course/${course._id}`}
+            className="btn btn-outline-primary btn-sm w-100 fw-semibold"
+            title={tx('Optional AI Self-Assessment before applying', 'تقييم ذاتي اختياري بالذكاء الاصطناعي قبل التقديم')}
+          >
+            <i className="fa-solid fa-wand-magic-sparkles me-1"></i> {tx('AI Self-Assessment', 'التقييم الذاتي بالذكاء الاصطناعي')}
+          </Link>
+        )}
         <div className="egsa-subtle-links-row">
           <Link
             to={`/student/courses/${course._id}/fit`}
@@ -195,14 +215,6 @@ export default function ExploreProgramsPage() {
             title={tx('Evaluate prerequisite alignment', 'تقييم مدى ملاءمة المتطلبات المسبقة')}
           >
             <i className="fa-solid fa-magnifying-glass-chart egsa-subtle-icon"></i> {tx('Course Fit', 'ملاءمة البرنامج')}
-          </Link>
-          <span className="egsa-subtle-divider">·</span>
-          <Link
-            to={`/student/readiness/start?courseId=${course._id}`}
-            className="egsa-subtle-link"
-            title={tx('Diagnostic foundational assessment (optional)', 'تقييم الجاهزية الأساسية (اختياري)')}
-          >
-            <i className="fa-solid fa-clipboard-check egsa-subtle-icon"></i> {tx('Readiness', 'الجاهزية')}
           </Link>
         </div>
         <div className="egsa-card-footer">

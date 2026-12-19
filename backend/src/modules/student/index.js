@@ -19,6 +19,7 @@ const mediaRoutes = require('./routes/mediaRoutes');
 const assessmentRoutes = require('./routes/assessmentRoutes');
 const evaluationRoutes = require('./routes/evaluationRoutes');
 const messagingRoutes = require('./routes/messagingRoutes');
+const aiAssessmentRoutes = require('../aiAssessment/routes/studentRoutes');
 const dashboardController = require('./controllers/dashboardController');
 const { getStudentConn } = require('../../config/database');
 
@@ -59,6 +60,7 @@ router.use('/media', mediaRoutes);
 router.use('/assessments', assessmentRoutes);
 router.use('/evaluations', evaluationRoutes);
 router.use('/messages', messagingRoutes);
+router.use('/ai-assessment', aiAssessmentRoutes);
 router.get('/dashboard', protect, dashboardController.getDashboard);
 
 module.exports = router;

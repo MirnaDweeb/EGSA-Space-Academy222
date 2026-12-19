@@ -38,6 +38,16 @@ const TONE_MAP = {
   REVOKED: 'danger',
   APPROVED: 'success',
   REJECTED: 'danger',
+  DRAFT_AUTO: 'warning',
+  DRAFT_AI: 'warning',
+  ADMIN_VERIFIED: 'success',
+  PARTIAL: 'warning',
+  READY: 'success',
+  NOT_READY: 'warning',
+  INSUFFICIENT: 'warning',
+  QUEUED: 'info',
+  GENERATING: 'info',
+  NOT_CONFIGURED: 'neutral',
 };
 
 const AR_STATUS_LABELS = {
@@ -77,6 +87,16 @@ const AR_STATUS_LABELS = {
   REVOKED: 'ملغى الصلاحية',
   APPROVED: 'معتمد',
   REJECTED: 'مرفوض',
+  DRAFT_AUTO: 'مسودة للمراجعة',
+  DRAFT_AI: 'مسودة ذكاء اصطناعي',
+  ADMIN_VERIFIED: 'معتمد من الإدارة',
+  PARTIAL: 'مكتمل جزئياً',
+  READY: 'جاهز للنشر',
+  NOT_READY: 'غير جاهز بعد',
+  INSUFFICIENT: 'الأسئلة غير كافية',
+  QUEUED: 'في قائمة الانتظار',
+  GENERATING: 'جارٍ التوليد',
+  NOT_CONFIGURED: 'غير مهيأ',
 };
 
 export default function StatusBadge({ status }) {

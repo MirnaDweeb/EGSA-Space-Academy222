@@ -9,7 +9,7 @@ function generateToken(user) {
   }
   return jwt.sign(
     { id: user._id.toString(), role: user.role },
-    secret || 'admin_jwt_secret_dev_key',
+    secret || 'egsa_admin_dev_secret_min_32_characters',
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { courseService } from '../../services/courseService';
 import { applicationService } from '../../services/cycleServices';
+import { aiAssessmentService } from '../../services/aiAssessmentService';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { LoadingState, ErrorState, PageHeader } from '../../components/StateComponents.jsx';
 import ApplyModal from '../../components/student/ApplyModal.jsx';
@@ -13,6 +14,7 @@ export default function CourseDetailsPage() {
   const { isAuthenticated } = useAuth();
   const [course, setCourse] = useState(null);
   const [application, setApplication] = useState(null);
+  const [aiEligible, setAiEligible] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isEnrolling, setIsEnrolling] = useState(false);
@@ -25,10 +27,14 @@ export default function CourseDetailsPage() {
     const appPromise = isAuthenticated
       ? applicationService.my().catch(() => ({ data: [] }))
       : Promise.resolve({ data: [] });
+    const aiPromise = isAuthenticated
+      ? aiAssessmentService.getBlueprint(id).then(() => true).catch(() => false)
+      : Promise.resolve(false);
 
-    Promise.all([coursePromise, appPromise])
-      .then(([courseRes, appRes]) => {
+    Promise.all([coursePromise, appPromise, aiPromise])
+      .then(([courseRes, appRes, hasAiBlueprint]) => {
         setCourse(courseRes.data);
+        setAiEligible(Boolean(hasAiBlueprint));
         const apps = appRes.data || [];
         const matched = apps.find((a) => (a.course?._id || a.course)?.toString() === id);
         setApplication(matched || null);
@@ -132,13 +138,6 @@ export default function CourseDetailsPage() {
             >
               <i className="fa-solid fa-magnifying-glass-chart me-1"></i> Course Fit
             </Link>
-            <Link
-              to={`/student/readiness/start?courseId=${course._id}`}
-              className="btn btn-outline-primary btn-sm fw-semibold"
-              title="Evaluate readiness before enrolling"
-            >
-              <i className="fa-solid fa-clipboard-check me-1"></i> Readiness
-            </Link>
           </div>
         );
       }
@@ -153,13 +152,6 @@ export default function CourseDetailsPage() {
               title="Evaluate prerequisite alignment"
             >
               <i className="fa-solid fa-magnifying-glass-chart me-1"></i> Course Fit
-            </Link>
-            <Link
-              to={`/student/readiness/start?courseId=${course._id}`}
-              className="btn btn-outline-primary py-2 flex-grow-1 fw-semibold"
-              title="Diagnostic foundational assessment (optional)"
-            >
-              <i className="fa-solid fa-clipboard-check me-1"></i> Readiness
             </Link>
           </div>
         </div>
@@ -183,13 +175,6 @@ export default function CourseDetailsPage() {
               title="Prerequisite & Course Fit Check"
             >
               <i className="fa-solid fa-magnifying-glass-chart me-1"></i> Course Fit
-            </Link>
-            <Link
-              to={`/student/readiness/start?courseId=${course._id}`}
-              className="btn btn-outline-primary btn-sm fw-semibold"
-              title="Evaluate readiness before enrolling"
-            >
-              <i className="fa-solid fa-clipboard-check me-1"></i> Readiness
             </Link>
           </div>
         );
@@ -220,13 +205,15 @@ export default function CourseDetailsPage() {
           >
             <i className="fa-solid fa-magnifying-glass-chart me-1"></i> Course Fit
           </Link>
-          <Link
-            to={`/student/readiness/start?courseId=${course._id}`}
-            className="btn btn-outline-primary btn-sm fw-semibold"
-            title="Evaluate readiness before enrolling"
-          >
-            <i className="fa-solid fa-clipboard-check me-1"></i> Readiness
-          </Link>
+          {aiEligible && (
+            <Link
+              to={`/student/ai-assessment/course/${course._id}`}
+              className="btn btn-outline-primary btn-sm fw-semibold"
+              title="Optional AI Self-Assessment before applying"
+            >
+              <i className="fa-solid fa-wand-magic-sparkles me-1"></i> AI Self-Assessment
+            </Link>
+          )}
         </div>
       );
     }
@@ -254,13 +241,6 @@ export default function CourseDetailsPage() {
               title="Evaluate prerequisite alignment"
             >
               <i className="fa-solid fa-magnifying-glass-chart me-1"></i> Course Fit
-            </Link>
-            <Link
-              to={`/student/readiness/start?courseId=${course._id}`}
-              className="btn btn-outline-primary py-2 flex-grow-1 fw-semibold"
-              title="Diagnostic foundational assessment (optional)"
-            >
-              <i className="fa-solid fa-clipboard-check me-1"></i> Readiness
             </Link>
           </div>
         </div>
@@ -293,14 +273,16 @@ export default function CourseDetailsPage() {
           >
             <i className="fa-solid fa-magnifying-glass-chart me-1"></i> Course Fit
           </Link>
-          <Link
-            to={`/student/readiness/start?courseId=${course._id}`}
-            className="btn btn-outline-primary py-2 flex-grow-1 fw-semibold"
-            title="Diagnostic foundational assessment (optional)"
-          >
-            <i className="fa-solid fa-clipboard-check me-1"></i> Readiness
-          </Link>
         </div>
+        {aiEligible && (
+          <Link
+            to={`/student/ai-assessment/course/${course._id}`}
+            className="btn btn-outline-primary py-2 w-100 fw-semibold"
+            title="Optional AI Self-Assessment before applying"
+          >
+            <i className="fa-solid fa-wand-magic-sparkles me-1"></i> AI Self-Assessment
+          </Link>
+        )}
         <div className="text-center pt-1">
           <small className="text-muted" style={{ fontSize: '0.75rem' }}>
             {course.price == null ? (

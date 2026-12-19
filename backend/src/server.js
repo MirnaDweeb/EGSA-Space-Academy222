@@ -4,6 +4,33 @@ const env = require('./config/env');
 const { initDatabases, closeDatabases } = require('./config/database');
 const { initSocketIO, getIO } = require('./socket');
 
+async function verifyAiAssessmentAttemptIndexAtStartup({
+  isProduction = env.isProduction,
+  AttemptModel = null,
+} = {}) {
+  const Model = AttemptModel || require('./modules/aiAssessment/models/AiAssessmentAttempt');
+  const readiness = await Model.verifyActiveAttemptIndexReady();
+  if (isProduction) {
+    if (readiness.ready) {
+      console.log('[Server] AI Assessment attempt partial unique index verified (READY).');
+    } else {
+      console.warn(
+        `[Server] AI Assessment startup notice: index/gate not READY (${readiness.reason}). /api/ai-assessment/start will fail closed (503) until ensureAttemptUniqueIndex.js runs with migration credentials.`
+      );
+    }
+    return { mode: 'read-only', readiness, rollout: null };
+  }
+
+  if (!readiness.ready) {
+    const rollout = await Model.ensureActiveAttemptUniqueIndex();
+    console.log(`[Server] AI Assessment attempt unique index rollout status: ${rollout.status}`);
+    return { mode: 'local-init', readiness, rollout };
+  }
+
+  console.log('[Server] AI Assessment attempt partial unique index verified (READY).');
+  return { mode: 'local-verified', readiness, rollout: null };
+}
+
 async function start() {
   try {
     console.log('[Server] Initializing scoped database connection pools...');
@@ -33,6 +60,12 @@ async function start() {
       console.log(`[Server] Cohort communities synchronized (${commSync.communitiesCount || 0} cohorts).`);
     } catch (commErr) {
       console.warn('[Server] Cohort community sync warning:', commErr.message);
+    }
+
+    try {
+      await verifyAiAssessmentAttemptIndexAtStartup();
+    } catch (aiIdxErr) {
+      console.warn('[Server] AI Assessment index verification warning (platform startup continues):', aiIdxErr.message);
     }
 
     let invoiceExpiryInterval = null;
@@ -123,4 +156,4 @@ if (require.main === module) {
   start();
 }
 
-module.exports = { start };
+module.exports = { start, verifyAiAssessmentAttemptIndexAtStartup };

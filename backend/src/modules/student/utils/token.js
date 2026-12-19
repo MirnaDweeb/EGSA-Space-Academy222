@@ -11,8 +11,8 @@ if (isProd) {
   }
 }
 
-const ACCESS_SECRET = rawAccessSecret || 'egsa_space_academy_access_secret_key_dev';
-const REFRESH_SECRET = rawRefreshSecret || 'egsa_space_academy_refresh_secret_key_dev';
+const ACCESS_SECRET = rawAccessSecret || 'egsa_student_dev_secret_min_32_characters';
+const REFRESH_SECRET = rawRefreshSecret || 'egsa_student_dev_refresh_secret_32_chars';
 const ACCESS_EXPIRES_IN = process.env.ACCESS_TOKEN_EXPIRES_IN || process.env.JWT_EXPIRES_IN || '15m';
 const REFRESH_EXPIRES_IN = process.env.REFRESH_TOKEN_EXPIRES_IN || '7d';
 
